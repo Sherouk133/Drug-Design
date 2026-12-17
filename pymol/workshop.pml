@@ -5,7 +5,7 @@
 # Run it with:      pymol workshop.pml
 # Or inside PyMOL:  @workshop.pml
 #
-# It walks through the same structure the Colab labs use, so what you see here
+# It walks through the same structure the notebooks use, so what you see here
 # and what you see in the notebooks are the same molecule.
 # ---------------------------------------------------------------------------
 
@@ -60,8 +60,8 @@ color limon,   peptide
 
 
 # --- 5. The pocket ----------------------------------------------------------
-# Everything within 4.5 A of the ligand. This is the same selection the Colab
-# lab computes with numpy - here you can see it.
+# Everything within 4.5 A of the ligand. This is the same selection the pocket
+# command computes - here you can see it.
 select pocket, byres (lbd within 4.5 of ligand)
 
 hide everything
@@ -83,7 +83,7 @@ zoom ligand, 4
 # --- 6. Polar contacts ------------------------------------------------------
 # Hydrogen bonds between the ligand and the protein. There are very few: this
 # pocket binds by shape and hydrophobic contact, not by hydrogen bonding, which
-# is exactly what the residue list in Lab A predicted.
+# is exactly what the pocket residue list predicted.
 distance hbonds, ligand, lbd, mode=2
 color black, hbonds
 set dash_width, 3
@@ -152,7 +152,7 @@ print "---- done: wrote 1_overview.png and 2_pocket.png ----"
 #        show surface, lbd
 #        set transparency, 0.4
 #
-#   3. Load your best docked pose from Lab B next to the crystal ligand, and
+#   3. Load your best docked pose from the screen next to the crystal ligand, and
 #      see whether the two agree:
 #        load redock_poses.sdf, docked
 #        show sticks, docked
