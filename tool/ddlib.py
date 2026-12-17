@@ -216,43 +216,138 @@ def get_pdb(pdb_id):
     return open(path, encoding="utf-8").read()
 
 
+
+# --------------------------------------------------------------------------
+# Installing what the labs need. Nobody should have to type a pip command.
+# --------------------------------------------------------------------------
+
+# scipy is not a declared dependency of Meeko, but mk_prepare_receptor.py
+# imports it, so leaving it out breaks the very first preparation.
+PACKAGES = ["meeko==0.8.*", "molscrub==0.3.*", "rdkit", "gemmi", "numpy",
+            "scipy", "py3Dmol"]
+
+TOOLS = [("mk_prepare_receptor.py", "turns a protein into the format Vina reads"),
+         ("mk_prepare_ligand.py", "does the same for a small molecule"),
+         ("mk_export.py", "reads docked poses back out"),
+         ("scrub.py", "adds hydrogens at the right pH and builds a 3D shape")]
+
+MODULES = [("rdkit", "chemistry toolkit"),
+           ("gemmi", "needed by Meeko"),
+           ("scipy", "also needed by Meeko"),
+           ("numpy", "arithmetic"),
+           ("py3Dmol", "the 3D views in the notebooks")]
+
+
+def have_module(name):
+    import importlib.util
+    try:
+        return importlib.util.find_spec(name) is not None
+    except (ImportError, ValueError):
+        return False
+
+
+def what_is_missing():
+    import importlib
+    importlib.invalidate_caches()
+    missing = [t for t, _ in TOOLS if not shutil.which(t)]
+    missing += [m for m, _ in MODULES if not have_module(m)]
+    return missing
+
+
+def pip_install(verbose=True):
+    """Install the Python side of the toolchain into whichever interpreter is
+    running this script, so it cannot land somewhere the script cannot see."""
+    cmd = [sys.executable, "-m", "pip", "install", "--quiet", "--disable-pip-version-check"]
+    p = subprocess.run(cmd + PACKAGES, capture_output=True, text=True)
+    if p.returncode != 0 and "externally-managed-environment" in (p.stdout + p.stderr):
+        # Some systems refuse to install into the system Python unless told
+        # plainly that this is deliberate.
+        if verbose:
+            print("  (this Python guards its own packages; installing for this user only)")
+        p = subprocess.run(cmd + ["--user", "--break-system-packages"] + PACKAGES,
+                           capture_output=True, text=True)
+    if p.returncode != 0 and verbose:
+        tail = (p.stderr or p.stdout).strip().splitlines()[-4:]
+        for line in tail:
+            print("  " + line[:W - 2])
+    # A --user install puts the commands somewhere that may not be on PATH yet.
+    import site
+    for base in {site.getuserbase(), sys.prefix}:
+        bindir = os.path.join(base, "Scripts" if os.name == "nt" else "bin")
+        if os.path.isdir(bindir) and bindir not in os.environ.get("PATH", "").split(os.pathsep):
+            os.environ["PATH"] = bindir + os.pathsep + os.environ.get("PATH", "")
+    return p.returncode == 0
+
+
+def ensure_tools(verbose=False):
+    """Make sure everything is present, installing it if it is not. Every
+    command calls this, so any one of them works on a fresh machine."""
+    if not what_is_missing():
+        return True
+    if verbose:
+        print("Installing the chemistry toolkit. This takes about a minute,")
+        print("and only happens once.")
+        print()
+    pip_install(verbose=verbose)
+    still = what_is_missing()
+    if still:
+        die("could not install: " + ", ".join(still),
+            "the machine may have no network, or no room left on disk. Try "
+            "again, and if it keeps failing run this by hand and read what it "
+            'says:  pip install "meeko==0.8.*" "molscrub==0.3.*" rdkit gemmi numpy')
+    return True
+
+
 # --------------------------------------------------------------------------
 # setup
 # --------------------------------------------------------------------------
 
 def cmd_setup(args):
     step("Setup",
-         "installs AutoDock Vina and checks that every other tool the labs "
-         "need is present.",
-         "if anything is missing it is better to find out now, in thirty "
-         "seconds, than in the middle of a docking run.")
+         "installs everything the labs need and then checks that it all works.",
+         "it is better to find out now, in a minute, than in the middle of a "
+         "docking run. You will not be asked to install anything again.")
+
+    if what_is_missing():
+        print("Installing the chemistry toolkit. About a minute, once only.")
+        print()
+        pip_install()
+
     print("AutoDock Vina")
     print("  " + install_vina())
     print()
-    ok = True
-    for tool, what in [("mk_prepare_receptor.py", "turns a protein into the format Vina reads"),
-                       ("mk_prepare_ligand.py", "does the same for a small molecule"),
-                       ("mk_export.py", "reads docked poses back out"),
-                       ("scrub.py", "adds hydrogens at the right pH and makes a 3D shape")]:
-        found = shutil.which(tool)
-        print("  %-26s %s" % (tool, "ok" if found else "MISSING"))
+
+    import importlib
+    importlib.invalidate_caches()
+    missing = []
+    for tool, what in TOOLS:
+        found = bool(shutil.which(tool))
+        print("  %-26s %-4s %s" % (tool, "ok" if found else "----", what))
         if not found:
-            ok = False
+            missing.append(tool)
     print()
-    for mod, what in [("rdkit", "chemistry toolkit"), ("gemmi", "needed by Meeko"),
-                      ("numpy", "arithmetic")]:
-        try:
-            __import__(mod)
-            print("  %-26s ok" % mod)
-        except ImportError:
-            print("  %-26s MISSING (%s)" % (mod, what))
-            ok = False
-    if not ok:
-        die("some tools are missing.",
-            'install them with:  pip install "meeko==0.8.*" "molscrub==0.3.*" '
+    for mod, what in MODULES:
+        found = have_module(mod)
+        print("  %-26s %-4s %s" % (mod, "ok" if found else "----", what))
+        if not found:
+            missing.append(mod)
+
+    if missing:
+        print()
+        print("Trying the install once more for: " + ", ".join(missing))
+        pip_install()
+        missing = what_is_missing()
+    if missing:
+        die("these would not install: " + ", ".join(missing),
+            "check that the machine has a network connection, then run "
+            "./drugdesign setup again. If it keeps failing, run this and read "
+            'what it says:  pip install "meeko==0.8.*" "molscrub==0.3.*" '
             "rdkit gemmi numpy")
-    look("every line above should say ok. Nothing else in the labs will ask "
-         "you to install anything.")
+
+    look("every line should say ok. Nothing else in the labs will ask you to "
+         "install anything. If you are running this outside the notebook, run "
+         "it from the tool/ folder of the course repository, so that the "
+         "commands can find the data files beside them.")
 
 
 # --------------------------------------------------------------------------
@@ -591,8 +686,13 @@ def cmd_prepare(args):
         return
 
     if p.returncode != 0:
+        gap = re.search(r"No module named '([^']+)'", text)
+        if gap:
+            die("a piece of the toolkit is missing: %s." % gap.group(1),
+                "run  ./drugdesign setup  and then try this again.")
         die("the preparation failed for a reason beyond the usual two.",
-            "read the message above; it names the residues it could not handle.")
+            "read the message above. If it names residues, they are ones the "
+            "tool could not handle; otherwise the message says what went wrong.")
 
     dropped = sorted(set(re.findall(r"[A-Z]:(\d+)", text)))
     box = open(wpath("rec.box.txt")).read()
@@ -1439,6 +1539,12 @@ def build_parser():
     return p
 
 
+# Commands that cannot run without the chemistry toolkit. Each one installs it
+# if it is not there, so a participant who starts in the middle still works.
+NEEDS_TOOLS = {"pocket", "prepare", "redock", "library", "filter", "benchmark",
+               "screen"}
+
+
 def main(argv):
     parser = build_parser()
     if not argv:
@@ -1448,6 +1554,8 @@ def main(argv):
     if not getattr(args, "func", None):
         cmd_help(argparse.Namespace(topic=None))
         return 0
+    if args.command in NEEDS_TOOLS:
+        ensure_tools(verbose=True)
     args.func(args)
     print()
     return 0

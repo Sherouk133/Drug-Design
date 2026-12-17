@@ -127,17 +127,7 @@ often than chance, and everything valuable in the workflow happens before Vina r
 
 ```bash
 python -m venv venv && source venv/bin/activate
-pip install meeko molscrub rdkit gemmi requests numpy
-wget -O vina https://github.com/ccsb-scripps/AutoDock-Vina/releases/download/v1.2.7/vina_1.2.7_linux_x86_64
-chmod +x vina
-```
-
-Take Vina as the prebuilt binary above rather than `pip install vina`, which has to compile
-against Boost and generally fails. `gemmi` is not optional — Meeko imports it.
-
-Then, from `tool/`:
-
-```bash
+cd tool
 ./drugdesign setup
 ./drugdesign pocket --pdb 5U2D --chain A --ligand OBH
 ./drugdesign prepare --fix
@@ -145,6 +135,11 @@ Then, from `tool/`:
 ./drugdesign library && ./drugdesign filter
 ./drugdesign benchmark --rerun
 ```
+
+`setup` installs Meeko, Scrubber, RDKit, gemmi, scipy and NumPy into whichever Python is
+running it, and fetches the Vina binary. Vina is taken prebuilt because `pip install vina`
+compiles against Boost and generally fails. Any other step installs the same things if it
+finds them missing, so starting in the middle works too.
 
 On four cores the 24-compound benchmark takes about five minutes and the full 89-compound
 screen about twelve. Vina's search and the 3D-shape builder both have a random element, so
