@@ -1,4 +1,4 @@
-# Structure-based drug design —  workshop
+# Structure-based drug design — workshop
 
 Teaching materials for the Structural Bioinformatics and Drug Discovery workshop at Nile
 University. Rebuilt for the current toolchain in December 2026.
