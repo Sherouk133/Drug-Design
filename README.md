@@ -166,6 +166,6 @@ Suggested shape for three hours:
 | 1:35 | ZINC and ligand filtering | Notebook B, hands-on |
 | 2:05 | AutoDock Vina | Notebook B, hands-on |
 
-Two of the seven blocks are hands-on, and they are the two where the reasoning is hard and
-easy to get wrong. The rest are demos: they read well from the front of the room, and there
-is not much to get wrong in them.
+Four of the seven blocks are hands-on, and they cover the three topics where the reasoning
+is hard and easy to get wrong. The other three are demos: they read well from the front of
+the room, and there is not much to get wrong in them.
