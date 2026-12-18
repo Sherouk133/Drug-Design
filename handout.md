@@ -62,24 +62,55 @@ Three files accompany this handout:
 
 ## Setup — run this once, before stop 1
 
-Make a working folder and get the materials into it.
+### Step 1 — get the materials
+
+**Do this first.** Every command in this handout is run from inside the materials folder and
+calls a script from its `scripts/` folder, so nothing works until the folder exists.
 
 ```bash
-mkdir -p ~/drug-design-2026
-cd ~/drug-design-2026
+git clone https://github.com/Sherouk133/Drug-Design.git
+cd Drug-Design
 ```
 
-Copy the `scripts/`, `data/` and `pymol/` folders of the course materials into that folder,
-then install the toolchain:
+Check that you are in the right place before going on:
+
+```bash
+ls
+```
+
+You should see `data`, `handout.md`, `instructor`, `pymol`, `scripts`, `slides` and
+`workbook.md`. If `ls` shows something else, you are in the wrong folder — `cd Drug-Design`
+again from wherever you ran `git clone`.
+
+Every later command in this handout assumes you are in this folder and that the environment
+from step 2 is active. If a command fails with `can't open file '.../scripts/...'`, you are
+in the wrong folder: run `pwd` and `cd` back.
+
+> If `git` is not installed, download the ZIP from the repository page instead ("Code" →
+> "Download ZIP"), unzip it, and `cd` into the unzipped folder. The folder will be called
+> `Drug-Design-main`.
+
+### Step 2 — install the toolchain
+
+From inside the materials folder:
 
 ```bash
 python3 -m venv venv
 source venv/bin/activate
 pip install --upgrade pip
-pip install rdkit requests numpy meeko molscrub gemmi pymol-open-source py3Dmol
+pip install rdkit requests numpy scipy meeko molscrub gemmi pymol-open-source py3Dmol
 ```
 
-Download the AutoDock Vina binary and make it executable:
+The `source venv/bin/activate` line has to be re-run in every new terminal window. You can
+tell it worked because the prompt gains a `(venv)` prefix.
+
+> **Do not leave out `scipy`.** Meeko 0.9 needs it to find bonds between residues, but does
+> not declare it as a dependency, so pip will not install it on its own. Without it, the
+> receptor preparation at stop 6 stops with `ModuleNotFoundError: No module named 'scipy'`.
+
+### Step 3 — download AutoDock Vina
+
+Still from inside the materials folder:
 
 ```bash
 wget -O vina https://github.com/ccsb-scripps/AutoDock-Vina/releases/download/v1.2.7/vina_1.2.7_linux_x86_64
@@ -87,13 +118,21 @@ chmod +x vina
 ./vina --version
 ```
 
-That last command must print `AutoDock Vina v1.2.7`. Check the installed tools:
+That last command must print `AutoDock Vina v1.2.7`. The download URL redirects to
+`forlilab/AutoDock-Vina` on its own — that is the project's new home, and `wget` follows it.
+
+### Step 4 — check everything is there
 
 ```bash
 python3 -c "import rdkit, meeko; print('rdkit', rdkit.__version__, '| meeko', meeko.__version__)"
 mk_prepare_receptor.py --help | head -n 3
 scrub.py --help | head -n 3
 ```
+
+The first line should report RDKit 2026.x and Meeko 0.8 or 0.9 — either version works, and
+both give the identical grid box and the identical redocking score. The other two commands
+only need to print their usage text; if either says `command not found`, the environment is
+not active.
 
 > **Why the binary and not `pip install vina`.** The pip package compiles against the Boost
 > C++ libraries and fails on many machines. The binary from the official releases page is
@@ -194,7 +233,6 @@ that in reality is moving.
 ### 1.1 Download the structure
 
 ```bash
-cd ~/drug-design-2026
 python3 scripts/s1_fetch_structure.py 5U2D
 ```
 
@@ -1349,10 +1387,10 @@ Five lines, minimum. A reader cannot assess your work without them, and a review
 
 ```bash
 # setup
-mkdir -p ~/drug-design-2026 && cd ~/drug-design-2026
+git clone https://github.com/Sherouk133/Drug-Design.git && cd Drug-Design
 python3 -m venv venv && source venv/bin/activate
 pip install --upgrade pip
-pip install rdkit requests numpy meeko molscrub gemmi pymol-open-source py3Dmol
+pip install rdkit requests numpy scipy meeko molscrub gemmi pymol-open-source py3Dmol
 wget -O vina https://github.com/ccsb-scripps/AutoDock-Vina/releases/download/v1.2.7/vina_1.2.7_linux_x86_64
 chmod +x vina && ./vina --version
 

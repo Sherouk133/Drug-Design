@@ -52,10 +52,15 @@ cd Drug-Design
 
 ```bash
 python3 -m venv venv && source venv/bin/activate
-pip install rdkit requests numpy meeko molscrub gemmi pymol-open-source py3Dmol
+pip install rdkit requests numpy scipy meeko molscrub gemmi pymol-open-source py3Dmol
 wget -O vina https://github.com/ccsb-scripps/AutoDock-Vina/releases/download/v1.2.7/vina_1.2.7_linux_x86_64
 chmod +x vina && ./vina --version
 ```
+
+Clone first — every command is run from inside the cloned folder and calls a script from
+`scripts/`, so nothing works before the folder exists. `scipy` is in that list because Meeko
+0.9 needs it and does not declare it; without it the receptor preparation at stop 6 fails.
+Meeko 0.8 and 0.9 both work and give identical results.
 
 The handout's setup section carries the same commands with explanations. On Google Colab,
 prefix each shell command with `!`.
@@ -65,7 +70,7 @@ prefix each shell command with `!`.
 | Tool | Version | Replaces |
 |---|---|---|
 | AutoDock Vina | 1.2.7 | 1.1.2 — `--log` removed, the box comes from `--config` |
-| Meeko | 0.8.0 | MGLTools, for both receptor and ligand preparation |
+| Meeko | 0.8 or 0.9 | MGLTools, for both receptor and ligand preparation. Verified on both; 0.9 additionally needs `scipy` |
 | Scrubber (`molscrub`) | 0.3.2 | `babel -h`, and it considers pH |
 | RDKit | 2026.09 | — |
 | PyMOL | 3.x via `pip install pymol-open-source` | Building from a tarball |

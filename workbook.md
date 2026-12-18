@@ -12,6 +12,10 @@ Nile University · ITCS School · Biomedical Informatics
 Work through it alongside the handout. The handout carries the theory and every command; this
 workbook is where the thinking is recorded.
 
+Before stop 1, make sure the handout's setup is done in this order: **clone the materials
+first**, then create the environment inside the cloned folder, then download Vina. Every
+command of the day is run from inside that folder.
+
 Three kinds of entry:
 
 - **Decisions** — what you chose and why. Every decision you record here is one line of the

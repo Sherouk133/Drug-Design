@@ -52,6 +52,10 @@ so at the start of each stop point; it removes the anxiety that makes people sto
 
 1. Confirm the setup block of the handout runs on the room's machines, especially
    `./vina --version` and `mk_prepare_receptor.py --help`.
+   Walk it in the handout's order: **clone first**, then the environment inside the cloned
+   folder, then Vina. Doing the installs before the clone is the most common way to lose the
+   first ten minutes — the environment comes up perfectly and then the first script of stop 1
+   cannot be found.
 2. Confirm outbound access to `files.rcsb.org`, `data.rcsb.org`, `search.rcsb.org`,
    `www.ebi.ac.uk`, `alphafold.ebi.ac.uk` and `github.com`.
 3. Have `data/` on a USB drive or local share as well as online.
@@ -547,6 +551,12 @@ compounds are worth testing, and here is why I do not trust the order they came 
 
 ## Common difficulties
 
+- `python3 scripts/...` reports `can't open file`. The participant is not inside the materials
+  folder, or never cloned it. Have them run `pwd` and `ls`; `ls` must show `scripts` and `data`.
+- `ModuleNotFoundError: No module named 'scipy'` from `mk_prepare_receptor.py`. Meeko 0.9 needs
+  SciPy and does not declare it as a dependency, so pip leaves it out. `pip install scipy` fixes
+  it; it is in the setup block for this reason. Meeko 0.8 does not need it. Both versions give
+  the identical grid box and the identical −11.64 redocking score, so either is fine in the room.
 - `pip install vina` fails on most machines; the static binary is in the setup block for this
   reason. Participants who find the pip package online will get stuck.
 - More PDBQT files appear than molecules submitted. This is Scrubber enumerating tautomers and
